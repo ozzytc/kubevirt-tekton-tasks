@@ -63,7 +63,7 @@ func Build(diskPath string, config v1.Config) (v1.Image, error) {
 	return image, nil
 }
 
-func Push(image v1.Image, imageDestination string, pushTimeout int, auth *authn.Basic) error {
+func Push(image v1.Image, imageDestination string, pushTimeout int, chunkSize int, auth *authn.Basic) error {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute*time.Duration(pushTimeout))
 	defer cancel()
 
@@ -86,11 +86,11 @@ func Push(image v1.Image, imageDestination string, pushTimeout int, auth *authn.
 		defer close(done)
 		trackUploadProgress(progressChan, totalSize)
 	}()
-	err = remote.Write(ref, image,
-		remote.WithAuth(auth),
-		remote.WithContext(ctx),
-		remote.WithProgress(progressChan),
-	)
+	opts := []remote.Option{remote.WithAuth(auth), remote.WithContext(ctx), remote.WithProgress(progressChan)}
+	if chunkSize > 0 {
+		opts = append(opts, remote.WithTransport(newChunkedTransport(chunkSize)))
+	}
+	err = remote.Write(ref, image, opts...)
 
 	<-done
 

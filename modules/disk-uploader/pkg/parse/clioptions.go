@@ -21,6 +21,7 @@ type CLIOptions struct {
 	VolumeName            string `arg:"--volumename" help:"Name of the volume (if source kind is 'pvc', then volume name is equal to source name)"`
 	ImageDestination      string `arg:"--imagedestination" help:"Destination of the image in container registry"`
 	PushTimeout           string `arg:"--pushtimeout" help:"Push timeout of container disk to registry"`
+	ChunkSize             string `arg:"--chunksize" help:"Upload in chunks of this size (MB) instead of a single request. 0 disables chunking (default)."`
 	Debug                 bool   `arg:"--debug" help:"Sets DEBUG log level"`
 }
 
@@ -51,6 +52,18 @@ func (c *CLIOptions) GetPushTimeout() int {
 	}
 
 	return timeout
+}
+
+func (c *CLIOptions) GetChunkSize() int {
+	if c.ChunkSize == "" {
+		return 0
+	}
+	size, err := strconv.Atoi(c.ChunkSize)
+	if err != nil {
+		log.Fatalf("Invalid chunk size value: %v", err)
+	}
+
+	return size
 }
 
 func (c *CLIOptions) GetDebugLevel() zapcore.Level {

@@ -42,6 +42,10 @@ spec:
   - name: SECRET_NAME
     description: Name of the secret which holds credential for container registry
     type: string
+  - name: CHUNK_SIZE
+    description: Upload the image in chunks of this size (MB) instead of a single request. Omit or set to "0" for default single-request behavior.
+    type: string
+    default: "0"
   results:
     - name: digest
       description: The digest from the build of the containerDisk.
@@ -79,6 +83,8 @@ spec:
     - $(params.IMAGE_DESTINATION)
     - "--pushtimeout"
     - $(params.PUSH_TIMEOUT)
+    - "--chunksize"
+    - $(params.CHUNK_SIZE)
     computeResources:
       requests:
         memory: "3Gi"

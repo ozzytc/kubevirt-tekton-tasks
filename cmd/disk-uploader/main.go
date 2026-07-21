@@ -36,6 +36,7 @@ func run(opts parse.CLIOptions, k8sClient kubernetes.Interface, virtClient kubec
 	volumeName := opts.GetVolumeName()
 	imageDestination := opts.GetImageDestination()
 	imagePushTimeout := opts.GetPushTimeout()
+	chunkSize := opts.GetChunkSize()
 	auth, err := image.RegistryAuth()
 	if err != nil {
 		return "", err
@@ -103,9 +104,9 @@ func run(opts parse.CLIOptions, k8sClient kubernetes.Interface, virtClient kubec
 		return "", err
 	}
 
-	log.Logger().Info("Pushing new container image to the container registry...")
+	log.Logger().Info("Pushing new container image to the container registry...", zap.Int("chunkSize", chunkSize))
 
-	if err := image.Push(containerImage, imageDestination, imagePushTimeout, auth); err != nil {
+	if err := image.Push(containerImage, imageDestination, imagePushTimeout, chunkSize, auth); err != nil {
 		return "", err
 	}
 
